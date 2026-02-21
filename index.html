@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <title>DOREI HUB - SCRIPT IDE</title>
+    <style>
+        body { background: #000; color: #00d2ff; font-family: 'Consolas', monospace; margin: 0; display: flex; height: 100vh; }
+        /* 左側：エディタ */
+        #editor-container { flex: 2; display: flex; flex-direction: column; border-right: 2px solid #0044aa; }
+        textarea { flex: 1; background: #050505; color: #00ff88; padding: 20px; border: none; outline: none; font-size: 16px; resize: none; }
+        /* 右側：ツール */
+        #toolbox { flex: 1; background: #0a0a0a; padding: 20px; display: flex; flex-direction: column; gap: 10px; }
+        h2 { font-size: 18px; border-bottom: 1px solid #0044aa; padding-bottom: 5px; }
+        button { background: #002244; border: 1px solid #0044aa; color: #00d2ff; padding: 10px; cursor: pointer; text-align: left; }
+        button:hover { background: #0044aa; color: #fff; }
+        .execute-btn { background: #aa0000; color: #fff; font-weight: bold; text-align: center; margin-top: auto; }
+        #status { font-size: 12px; color: #888; margin-top: 10px; }
+    </style>
+</head>
+<body>
+
+    <div id="editor-container">
+        <textarea id="codeEditor" placeholder="-- ここにスクリプトを1から記述してください..."></textarea>
+    </div>
+
+    <div id="toolbox">
+        <h2>クイック挿入</h2>
+        <button onclick="insertCode('webhook')">🔗 Webhook送信ベース</button>
+        <button onclick="insertCode('speed')">⚡ スピード変更</button>
+        <button onclick="insertCode('gui')">🖼️ GUI作成ベース</button>
+        
+        <h2>ターゲット</h2>
+        <input type="text" id="targetUrl" value="https://discord.com/api/webhooks/1339174116239151125/Tf0q6VqY9G_3P_v5kHw-t_z8sD_U6q1rJ_V1" style="background:#111; border:1px solid #333; color:#ccc; padding:5px; font-size:10px;">
+
+        <button class="execute-btn" onclick="runTest()">🚀 テスト送信 (攻撃実行)</button>
+        <div id="status">Status: Ready</div>
+    </div>
+
+    <script>
+        const editor = document.getElementById('codeEditor');
+        const status = document.getElementById('status');
+
+        // コード挿入機能
+        function insertCode(type) {
+            const templates = {
+                webhook: 'local http = game:GetService("HttpService")\nlocal url = "URL_HERE"\nhttp:PostAsync(url, http:JSONEncode({content = "Message"}))',
+                speed: 'game.Players.LocalPlayer.Character.Humanoid.WalkSpeed = 50',
+                gui: 'local screenGui = Instance.new("ScreenGui", game.Players.LocalPlayer.PlayerGui)\nlocal frame = Instance.new("Frame", screenGui)\nframe.Size = UDim2.new(0, 200, 0, 100)'
+            };
+            editor.value += "\n" + templates[type];
+        }
+
+        // Webhookテスト機能 (CORS回避)
+        async function runTest() {
+            const url = document.getElementById('targetUrl').value;
+            status.innerText = "Status: Sending...";
+            
+            try {
+                const proxy = "https://corsproxy.io/?" + encodeURIComponent(url);
+                await fetch(proxy, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({ content: "奴隷 HUB IDE からのテスト送信成功。", username: "Dorei_IDE" })
+                });
+                status.innerText = "Status: Success!";
+            } catch (e) {
+                status.innerText = "Status: Error";
+            }
+        }
+    </script>
+</body>
+</html>
